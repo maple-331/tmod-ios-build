@@ -1,0 +1,90 @@
+name: Build iOS Runtime Probe
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'ios/**'
+      - '.github/workflows/ios-runtime-probe.yml'
+
+jobs:
+  build-ios-simulator-probe:
+    runs-on: macos-26
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Xcode 26.6
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: '26.6'
+
+      - name: Set up .NET 10.0.401
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.401'
+
+      - name: Install iOS workload
+        run: dotnet workload install ios --version 10.0.401
+
+      - name: Build the managed plugin fixture
+        run: dotnet build ios/PluginProbe/IosProbePlugin.csproj --configuration Release
+
+      - name: Build the iOS simulator app
+        run: >-
+          dotnet publish ios/RuntimeProbe/IosRuntimeProbe.csproj
+          --configuration Release
+          --framework net10.0-ios
+          --runtime iossimulator-arm64
+          -p:EnableCodeSigning=false
+          -p:BuildIpa=false
+
+      - name: Run the probe in an iPhone simulator
+        shell: bash
+        run: |
+          DEVICE_ID="$(xcrun simctl list devices available -j | python3 -c 'import json,sys; data=json.load(sys.stdin); devices=[d for group in data["devices"].values() for d in group if d.get("isAvailable") and d["name"].startswith("iPhone")]; print(devices[0]["udid"] if devices else "")')"
+          if [ -z "$DEVICE_ID" ]; then
+            echo "No available iPhone simulator was found."
+            exit 1
+          fi
+          xcrun simctl boot "$DEVICE_ID"
+          xcrun simctl bootstatus "$DEVICE_ID" -b
+          APP_PATH="ios/RuntimeProbe/bin/Release/net10.0-ios/iossimulator-arm64/publish/IosRuntimeProbe.app"
+          xcrun simctl install "$DEVICE_ID" "$APP_PATH"
+          xcrun simctl launch "$DEVICE_ID" com.app.ralaunch.iosprobe
+          APP_DATA="$(xcrun simctl get_app_container "$DEVICE_ID" com.app.ralaunch.iosprobe data)"
+          for attempt in $(seq 1 30); do
+            if [ -f "$APP_DATA/Documents/ios-runtime-probe.result" ]; then
+              break
+            fi
+            sleep 1
+          done
+          if [ ! -f "$APP_DATA/Documents/ios-runtime-probe.result" ]; then
+            echo "The app launched but did not write a probe result."
+            exit 1
+          fi
+          cat "$APP_DATA/Documents/ios-runtime-probe.result"
+          grep -q '^MANAGED_PASS$' "$APP_DATA/Documents/ios-runtime-probe.result"
+          grep -q 'generated IL result=42 (expected 42)' "$APP_DATA/Documents/ios-runtime-probe.result"
+          if grep -q '^MONOMOD_HOOK_PASS$' "$APP_DATA/Documents/ios-runtime-probe.result"; then
+            echo "MonoMod Hook passed."
+          else
+            echo "MonoMod Hook did not pass."
+          fi
+          if grep -q '^MONOMOD_ILHOOK_PASS$' "$APP_DATA/Documents/ios-runtime-probe.result"; then
+            echo "MonoMod ILHook passed."
+          else
+            echo "MonoMod ILHook did not pass."
+          fi
+
+      - name: Upload simulator app
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-runtime-probe-simulator
+          path: ios/RuntimeProbe/bin/Release/net10.0-ios/iossimulator-arm64/publish/IosRuntimeProbe.app
+          if-no-files-found: error
+          include-hidden-files: true
