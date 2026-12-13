@@ -25,6 +25,8 @@ jobs:
 
       - name: Set up .NET 10.0.401
         uses: actions/setup-dotnet@v6
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet10
         with:
           dotnet-version: '10.0.401'
 
