@@ -1,0 +1,36 @@
+name: Build unsigned IPA
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0"
+
+      - name: Install iOS workload
+        run: dotnet workload install ios
+
+      - name: Publish ios-arm64
+        run: |
+          dotnet publish ./ios/RuntimeProbe/iosRuntimeProbe.csproj \
+            -c Release \
+            -f net9.0-ios \
+            -p:RuntimeIdentifier=ios-arm64 \
+            -p:BuildIpa=true \
+            -p:EnableCodeSigning=false \
+            -p:ArchiveOnBuild=true
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-ipa
+          path: ./ios/RuntimeProbe/bin/Release/net9.0-ios/ios-arm64/publish/*.ipa
