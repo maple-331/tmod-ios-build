@@ -1,0 +1,35 @@
+name: iOS Runtime Probe
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-probe:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "11.0.101"
+
+      - name: Select Xcode 27.2
+        run: xcode-select -s /Applications/Xcode_27.2.app
+
+      - name: Install iOS workload
+        run: dotnet workload install ios --version 11.0.101.1
+
+      - name: Build probe plugin
+        run: dotnet build ios/PluginProbe/IosProbePlugin.csproj -c Release
+
+      - name: Publish simulator probe app
+        run: >
+          dotnet publish ios/RuntimeProbe/IosRuntimeProbe.csproj
+          -c Release
+          -f net11.0-ios
+          -r iossimulator-arm64
+          -p:EnableCodeSigning=false
+          -p:BuildIpa=false
