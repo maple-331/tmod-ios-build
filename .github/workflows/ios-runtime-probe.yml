@@ -11,8 +11,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Select Xcode 27.2
-        uses: xcodeproj/select-xcode@v1
+      - name: List available Xcode
+        run: ls -la /Applications | grep Xcode
+
+      - name: Setup Xcode
+        uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: "27.2"
 
