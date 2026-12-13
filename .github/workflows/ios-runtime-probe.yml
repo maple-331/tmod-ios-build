@@ -11,6 +11,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Select Xcode 27.2
+        uses: xcodeproj/select-xcode@v1
+        with:
+          xcode-version: "27.2"
+
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
@@ -29,3 +34,4 @@ jobs:
           -f net11.0-ios
           -r iossimulator-arm64
           -p:EnableCodeSigning=false
+          -p:MtouchLink=Full
