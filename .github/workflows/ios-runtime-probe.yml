@@ -16,18 +16,16 @@ jobs:
         with:
           dotnet-version: "11.0.101"
 
-      # 删掉硬写的 xcode-select，改用系统默认
       - name: Install iOS workload
         run: dotnet workload install ios --version 11.0.101.1
 
       - name: Build probe plugin
         run: dotnet build ios/PluginProbe/IosProbePlugin.csproj -c Release
 
-      - name: Publish simulator probe app
+      - name: Build simulator probe app
         run: >
-          dotnet publish ios/RuntimeProbe/IosRuntimeProbe.csproj
+          dotnet build ios/RuntimeProbe/IosRuntimeProbe.csproj
           -c Release
           -f net11.0-ios
           -r iossimulator-arm64
           -p:EnableCodeSigning=false
-          -p:BuildIpa=false
