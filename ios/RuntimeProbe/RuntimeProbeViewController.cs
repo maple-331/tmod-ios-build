@@ -73,7 +73,6 @@ public sealed class RuntimeProbeViewController : UIViewController
                 throw new FileNotFoundException("The managed probe plugin is missing from the app bundle.");
             }
 
-            var appDataDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
             var pluginPath = Path.Combine(appDataDirectory, "IosProbePlugin.dll");
             var dependencyPath = Path.Combine(appDataDirectory, "IosProbeDependency.dll");
             File.Copy(bundledPluginPath, pluginPath, overwrite: true);
