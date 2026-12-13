@@ -16,9 +16,7 @@ jobs:
         with:
           dotnet-version: "11.0.101"
 
-      - name: Select Xcode 27.2
-        run: xcode-select -s /Applications/Xcode_27.2.app
-
+      # 删掉硬写的 xcode-select，改用系统默认
       - name: Install iOS workload
         run: dotnet workload install ios --version 11.0.101.1
 
