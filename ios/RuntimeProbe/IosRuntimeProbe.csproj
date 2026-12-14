@@ -9,7 +9,7 @@
     <ApplicationVersion>1</ApplicationVersion>
     <ApplicationDisplayVersion>0.1.0</ApplicationDisplayVersion>
     <DynamicCodeSupport>true</DynamicCodeSupport>
-    <MtouchLink>None</MtouchLink>
+    <TrimMode>copy</TrimMode>
   </PropertyGroup>
 
   <ItemGroup>
