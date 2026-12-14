@@ -67,9 +67,15 @@ jobs:
           done
           if [ ! -f "$APP_DATA/Documents/ios-runtime-probe.result" ]; then
             echo "The app launched but did not write a probe result."
+            xcrun simctl spawn "$DEVICE_ID" log show --last 5m --style compact --predicate 'eventMessage CONTAINS[c] "com.app.ralaunch.iosprobe" OR process == "IosRuntimeProbe"' | tail -n 200
             exit 1
           fi
           cat "$APP_DATA/Documents/ios-runtime-probe.result"
+          if ! grep -q '^MANAGED_PASS$' "$APP_DATA/Documents/ios-runtime-probe.result"; then
+            echo "The managed assembly probe did not complete. Recent simulator diagnostics follow."
+            xcrun simctl spawn "$DEVICE_ID" log show --last 5m --style compact --predicate 'eventMessage CONTAINS[c] "com.app.ralaunch.iosprobe" OR process == "IosRuntimeProbe"' | tail -n 200
+            exit 1
+          fi
           grep -q '^MANAGED_PASS$' "$APP_DATA/Documents/ios-runtime-probe.result"
           grep -q 'generated IL result=42 (expected 42)' "$APP_DATA/Documents/ios-runtime-probe.result"
           if grep -q '^MONOMOD_HOOK_PASS$' "$APP_DATA/Documents/ios-runtime-probe.result"; then
@@ -81,6 +87,11 @@ jobs:
             echo "MonoMod ILHook passed."
           else
             echo "MonoMod ILHook did not pass."
+          fi
+          if grep -q '^MONOMOD_PENDING$' "$APP_DATA/Documents/ios-runtime-probe.result"; then
+            echo "The app stopped while running the MonoMod probes. Recent simulator diagnostics follow."
+            xcrun simctl spawn "$DEVICE_ID" log show --last 5m --style compact --predicate 'eventMessage CONTAINS[c] "com.app.ralaunch.iosprobe" OR process == "IosRuntimeProbe"' | tail -n 200
+            exit 1
           fi
 
       - name: Upload simulator app
