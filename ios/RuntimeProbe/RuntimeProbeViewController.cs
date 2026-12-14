@@ -59,7 +59,9 @@ public sealed class RuntimeProbeViewController : UIViewController
     private void RunProbe()
     {
         var appDataDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+        var resultPath = Path.Combine(appDataDirectory, "ios-runtime-probe.result");
         var results = new List<string>();
+        WriteResults(resultPath, results);
         try
         {
             if (!RuntimeFeature.IsDynamicCodeSupported)
@@ -98,8 +100,11 @@ public sealed class RuntimeProbeViewController : UIViewController
             results.Add(exception.ToString());
         }
 
+        results.Add("MONOMOD_PENDING");
+        WriteResults(resultPath, results);
         try
         {
+            results.Remove("MONOMOD_PENDING");
             results.Add(RuntimeHookProbe.Run());
         }
         catch (Exception exception)
@@ -107,10 +112,15 @@ public sealed class RuntimeProbeViewController : UIViewController
             results.Add($"MONOMOD_PROBE_FAIL: {exception}");
         }
 
+        WriteResults(resultPath, results);
+    }
+
+    private void WriteResults(string resultPath, List<string> results)
+    {
         var result = string.Join(Environment.NewLine, results);
         _statusLabel.Text = $"{result}\nLoaded from the app's Documents directory.";
         _runButton.Enabled = results.Any(value => value.Contains("_FAIL", StringComparison.Ordinal));
-        File.WriteAllText(Path.Combine(appDataDirectory, "ios-runtime-probe.result"), result);
+        File.WriteAllText(resultPath, result);
         Console.WriteLine($"IOS_RUNTIME_PROBE_RESULT: {result}");
     }
 }
