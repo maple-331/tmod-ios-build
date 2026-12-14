@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Threading;
 using CoreGraphics;
 using Foundation;
 using UIKit;
@@ -10,10 +11,12 @@ public sealed class RuntimeProbeViewController : UIViewController
     private readonly UILabel _statusLabel = new();
     private readonly UIButton _runButton = new(UIButtonType.System);
     private bool _hasRunAutomatically;
+    private int _probeStarted;
 
     public override void ViewDidLoad()
     {
         base.ViewDidLoad();
+        AppendStage("VIEW_DID_LOAD");
         View.BackgroundColor = UIColor.White;
 
         _titleLabel.Text = "iOS managed plugin probe";
@@ -28,7 +31,7 @@ public sealed class RuntimeProbeViewController : UIViewController
         _statusLabel.Lines = 0;
 
         _runButton.SetTitle("Load and run plugin", UIControlState.Normal);
-        _runButton.TouchUpInside += (_, _) => RunProbe();
+        _runButton.TouchUpInside += (_, _) => StartProbe();
 
         View.AddSubviews(_titleLabel, _statusLabel, _runButton);
     }
@@ -42,7 +45,8 @@ public sealed class RuntimeProbeViewController : UIViewController
         }
 
         _hasRunAutomatically = true;
-        RunProbe();
+        AppendStage("VIEW_DID_APPEAR");
+        StartProbe();
     }
 
     public override void ViewDidLayoutSubviews()
@@ -56,11 +60,23 @@ public sealed class RuntimeProbeViewController : UIViewController
         _runButton.Frame = new CGRect(24, top + 330, width - 48, 56);
     }
 
+    private void StartProbe()
+    {
+        if (Interlocked.Exchange(ref _probeStarted, 1) != 0)
+        {
+            return;
+        }
+
+        _runButton.Enabled = false;
+        _ = Task.Run(RunProbe);
+    }
+
     private void RunProbe()
     {
         var appDataDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
         var resultPath = Path.Combine(appDataDirectory, "ios-runtime-probe.result");
         var results = new List<string>();
+        results.Add("PROBE_STARTED");
         WriteResults(resultPath, results);
         try
         {
@@ -101,6 +117,7 @@ public sealed class RuntimeProbeViewController : UIViewController
         }
 
         results.Add("MONOMOD_PENDING");
+        results.Remove("PROBE_STARTED");
         WriteResults(resultPath, results);
         try
         {
@@ -118,9 +135,28 @@ public sealed class RuntimeProbeViewController : UIViewController
     private void WriteResults(string resultPath, List<string> results)
     {
         var result = string.Join(Environment.NewLine, results);
-        _statusLabel.Text = $"{result}\nLoaded from the app's Documents directory.";
-        _runButton.Enabled = results.Any(value => value.Contains("_FAIL", StringComparison.Ordinal));
         File.WriteAllText(resultPath, result);
         Console.WriteLine($"IOS_RUNTIME_PROBE_RESULT: {result}");
+        InvokeOnMainThread(() =>
+        {
+            _statusLabel.Text = $"{result}\nLoaded from the app's Documents directory.";
+            _runButton.Enabled = results.Any(value => value.Contains("_FAIL", StringComparison.Ordinal));
+        });
+    }
+
+    private static void AppendStage(string stage)
+    {
+        try
+        {
+            var resultPath = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+                "ios-runtime-probe.result");
+            File.AppendAllText(resultPath, Environment.NewLine + stage);
+            Console.WriteLine($"IOS_RUNTIME_PROBE_STAGE: {stage}");
+        }
+        catch (Exception exception)
+        {
+            Console.WriteLine($"IOS_RUNTIME_PROBE_STAGE_WRITE_FAIL: {exception}");
+        }
     }
 }
