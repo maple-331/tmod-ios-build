@@ -148,10 +148,10 @@ public sealed class RuntimeProbeViewController : UIViewController
     {
         try
         {
-            var resultPath = Path.Combine(
+            var stagePath = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-                "ios-runtime-probe.result");
-            File.AppendAllText(resultPath, Environment.NewLine + stage);
+                "ios-runtime-probe.stage");
+            File.AppendAllText(stagePath, Environment.NewLine + stage);
             Console.WriteLine($"IOS_RUNTIME_PROBE_STAGE: {stage}");
         }
         catch (Exception exception)
