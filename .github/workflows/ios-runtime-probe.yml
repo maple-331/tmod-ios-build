@@ -25,7 +25,6 @@ jobs:
 
       - name: Install universal iOS simulator runtime
         run: |
-          xcodebuild -runFirstLaunch
           xcodebuild -downloadPlatform iOS -architectureVariant universal
           xcrun simctl list runtimes
 
