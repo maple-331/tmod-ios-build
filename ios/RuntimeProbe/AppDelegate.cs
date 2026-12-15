@@ -8,10 +8,10 @@ public sealed class AppDelegate : UIApplicationDelegate
 
     public override bool FinishedLaunching(UIApplication application, NSDictionary? launchOptions)
     {
-        var resultPath = Path.Combine(
+        var stagePath = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-            "ios-runtime-probe.result");
-        File.WriteAllText(resultPath, "APP_LAUNCH_OK");
+            "ios-runtime-probe.stage");
+        File.WriteAllText(stagePath, "APP_LAUNCH_OK");
 
         _window = new UIWindow(UIScreen.MainScreen.Bounds)
         {
