@@ -11,7 +11,7 @@ on:
 
 jobs:
   build-ios-simulator-probe:
-    runs-on: macos-26-intel
+    runs-on: macos-26
     timeout-minutes: 45
 
     steps:
@@ -23,9 +23,9 @@ jobs:
         with:
           xcode-version: '26.6'
 
-      - name: Install universal iOS simulator runtime
+      - name: Install Apple silicon iOS simulator runtime
         run: |
-          xcodebuild -downloadPlatform iOS -architectureVariant universal
+          xcodebuild -downloadPlatform iOS -architectureVariant arm64
           xcrun simctl list runtimes
 
       - name: Set up .NET 10.0.401
@@ -46,7 +46,7 @@ jobs:
           dotnet build ios/RuntimeProbe/IosRuntimeProbe.csproj
           --configuration Debug
           --framework net10.0-ios
-          --runtime iossimulator-x64
+          --runtime iossimulator-arm64
           -p:EnableCodeSigning=false
           -p:TrimMode=copy
 
@@ -60,7 +60,7 @@ jobs:
           fi
           xcrun simctl boot "$DEVICE_ID"
           xcrun simctl bootstatus "$DEVICE_ID" -b
-          APP_PATH="ios/RuntimeProbe/bin/Debug/net10.0-ios/iossimulator-x64/IosRuntimeProbe.app"
+          APP_PATH="ios/RuntimeProbe/bin/Debug/net10.0-ios/iossimulator-arm64/IosRuntimeProbe.app"
           xcrun simctl terminate "$DEVICE_ID" com.app.ralaunch.iosprobe 2>/dev/null || true
           xcrun simctl uninstall "$DEVICE_ID" com.app.ralaunch.iosprobe 2>/dev/null || true
           xcrun simctl install "$DEVICE_ID" "$APP_PATH"
@@ -119,6 +119,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ios-runtime-probe-simulator
-          path: ios/RuntimeProbe/bin/Debug/net10.0-ios/iossimulator-x64/IosRuntimeProbe.app
+          path: ios/RuntimeProbe/bin/Debug/net10.0-ios/iossimulator-arm64/IosRuntimeProbe.app
           if-no-files-found: error
           include-hidden-files: true
