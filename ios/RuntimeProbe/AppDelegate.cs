@@ -8,6 +8,7 @@ public sealed class AppDelegate : UIApplicationDelegate
 
     public override bool FinishedLaunching(UIApplication application, NSDictionary? launchOptions)
     {
+        NSLog("IOS_RUNTIME_PROBE_FINISHED_LAUNCHING");
         var stagePath = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
             "ios-runtime-probe.stage");
