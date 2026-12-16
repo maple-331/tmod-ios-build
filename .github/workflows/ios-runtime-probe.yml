@@ -129,6 +129,32 @@ jobs:
             exit 1
           fi
 
+      - name: Collect simulator crash diagnostics
+        if: always()
+        shell: bash
+        run: |
+          REPORT_DIR="$RUNNER_TEMP/ios-simulator-crash-reports"
+          mkdir -p "$REPORT_DIR"
+          shopt -s nullglob
+          REPORTS=("$HOME"/Library/Logs/DiagnosticReports/*IosRuntimeProbe*.ips "$HOME"/Library/Logs/DiagnosticReports/*ralaunch*.ips)
+          if [ ${#REPORTS[@]} -eq 0 ]; then
+            echo "No matching iOS simulator crash reports were found."
+            exit 0
+          fi
+          for REPORT in "${REPORTS[@]}"; do
+            cp "$REPORT" "$REPORT_DIR/"
+            echo "Crash report summary for $(basename "$REPORT"):"
+            python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); keys=("app_name","timestamp","exception","termination","faultingThread","applicationSpecificInformation","asi"); [print(k+" = "+json.dumps(d[k],ensure_ascii=False)[:4000]) for k in keys if k in d]; threads=d.get("threads",[]); index=d.get("faultingThread"); print("faultingThreadDetails = "+json.dumps(threads[index],ensure_ascii=False)[:8000]) if isinstance(index,int) and index < len(threads) else None' "$REPORT" || echo "Could not parse this crash report as JSON."
+          done
+
+      - name: Upload simulator crash reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-simulator-crash-reports
+          path: ${{ runner.temp }}/ios-simulator-crash-reports/*.ips
+          if-no-files-found: warn
+
       - name: Upload simulator app
         uses: actions/upload-artifact@v4
         with:
