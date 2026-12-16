@@ -23,10 +23,11 @@ jobs:
         with:
           xcode-version: '26.6'
 
-      - name: Install Apple silicon iOS simulator runtime
+      - name: Install iOS simulator runtime
         run: |
-          xcodebuild -downloadPlatform iOS -architectureVariant arm64
-          xcrun simctl list runtimes
+          xcodebuild -downloadPlatform iOS
+          xcrun simctl list runtimes | tee /tmp/ios-simulator-runtimes.txt
+          grep -Eq 'iOS .*Simulator' /tmp/ios-simulator-runtimes.txt
 
       - name: Set up .NET 10.0.401
         uses: actions/setup-dotnet@v6
