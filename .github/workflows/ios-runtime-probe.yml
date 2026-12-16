@@ -48,8 +48,10 @@ jobs:
           --configuration Debug
           --framework net10.0-ios
           --runtime iossimulator-arm64
-          -p:EnableCodeSigning=false
           -p:TrimMode=copy
+
+      - name: Verify simulator app signature
+        run: codesign --verify --deep --strict --verbose=2 ios/RuntimeProbe/bin/Debug/net10.0-ios/iossimulator-arm64/IosRuntimeProbe.app
 
       - name: Run the probe in an iPhone simulator
         shell: bash
@@ -144,7 +146,7 @@ jobs:
           for REPORT in "${REPORTS[@]}"; do
             cp "$REPORT" "$REPORT_DIR/"
             echo "Crash report summary for $(basename "$REPORT"):"
-            python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); keys=("app_name","timestamp","exception","termination","faultingThread","applicationSpecificInformation","asi"); [print(k+" = "+json.dumps(d[k],ensure_ascii=False)[:4000]) for k in keys if k in d]; threads=d.get("threads",[]); index=d.get("faultingThread"); print("faultingThreadDetails = "+json.dumps(threads[index],ensure_ascii=False)[:8000]) if isinstance(index,int) and index < len(threads) else None' "$REPORT" || echo "Could not parse this crash report as JSON."
+            python3 -c 'import json,sys; records=[json.loads(line) for line in open(sys.argv[1]) if line.strip()]; d=next((r for r in reversed(records) if any(k in r for k in ("exception","termination","faultingThread","threads"))),records[-1] if records else {}); keys=("app_name","timestamp","exception","termination","faultingThread","applicationSpecificInformation","asi"); [print(k+" = "+json.dumps(d[k],ensure_ascii=False)[:4000]) for k in keys if k in d]; threads=d.get("threads",[]); index=d.get("faultingThread"); print("faultingThreadDetails = "+json.dumps(threads[index],ensure_ascii=False)[:8000]) if isinstance(index,int) and index < len(threads) else None' "$REPORT" || echo "Could not parse the crash report as line-delimited JSON."
           done
 
       - name: Upload simulator crash reports
