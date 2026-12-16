@@ -72,6 +72,7 @@ jobs:
           echo "App data container: $APP_DATA"
           RESULT_FILE="$APP_DATA/Documents/ios-runtime-probe.result"
           STAGE_FILE="$APP_DATA/Documents/ios-runtime-probe.stage"
+          ENTRY_FILE="$APP_DATA/Documents/ios-runtime-probe.entry"
           for attempt in $(seq 1 120); do
             if [ -f "$RESULT_FILE" ] && grep -q '^MONOMOD_HOOK_\(PASS\|FAIL\)' "$RESULT_FILE" && grep -q '^MONOMOD_ILHOOK_\(PASS\|FAIL\)' "$RESULT_FILE"; then
               break
@@ -87,6 +88,10 @@ jobs:
                 echo "Lifecycle stages:"
                 cat "$STAGE_FILE"
               fi
+              if [ -f "$ENTRY_FILE" ]; then
+                echo "Managed entry marker:"
+                cat "$ENTRY_FILE"
+              fi
             fi
             sleep 1
           done
@@ -101,6 +106,12 @@ jobs:
             if [ -f "$STAGE_FILE" ]; then
               echo "Lifecycle stages:"
               cat "$STAGE_FILE"
+            fi
+            if [ -f "$ENTRY_FILE" ]; then
+              echo "Managed entry marker:"
+              cat "$ENTRY_FILE"
+            else
+              echo "The .NET Program.cs entry marker was not created."
             fi
             echo "Recent app and simulator diagnostics:"
             xcrun simctl spawn "$DEVICE_ID" log show --last 10m --style compact --predicate 'process == "com.app.ralaunch.iosprobe" OR process == "IosRuntimeProbe" OR process == "RAL iOS Runtime Probe" OR senderImagePath CONTAINS[c] "IosRuntimeProbe" OR eventMessage CONTAINS[c] "IOS_RUNTIME_PROBE" OR eventMessage CONTAINS[c] "com.app.ralaunch.iosprobe"' | tail -n 250
