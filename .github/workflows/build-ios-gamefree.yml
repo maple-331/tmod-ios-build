@@ -47,7 +47,7 @@ jobs:
           EOF
           brew install cmake ninja pkg-config icu4c
           test "$(dotnet --version)" = '10.0.100'
-          dotnet workload install ios --version 10.0.100 --skip-manifest-update
+          dotnet workload install ios --skip-manifest-update
           dotnet --version
           xcodebuild -version
 
@@ -78,3 +78,4 @@ jobs:
             .artifacts/game-free-build/bin/RotatingArtLauncher.iOS/release_ios-arm64/RotatingArtLauncher.iOS.app
           if-no-files-found: error
           compression-level: 0
+
