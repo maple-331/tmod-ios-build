@@ -3,8 +3,6 @@ name: Build tML Pocket iOS game-free IPA
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
     paths:
       - '**/*.cs'
       - '**/*.csproj'
