@@ -1,0 +1,72 @@
+name: Build tML Pocket iOS game-free IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - '**/*.cs'
+      - '**/*.csproj'
+      - 'Native/**'
+      - 'scripts/**'
+      - 'Assets/**'
+      - '.github/workflows/build-ios-gamefree.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 180
+    env:
+      DOTNET_NOLOGO: '1'
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: '26.0.1'
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.100'
+
+      - name: Install native build tools
+        run: |
+          brew install cmake ninja pkg-config icu4c
+          dotnet workload install ios --version 10.0.100
+          dotnet --version
+          xcodebuild -version
+
+      - name: Build iOS device app
+        run: |
+          bash scripts/build-ios.sh ios-arm64 \
+            --artifacts-path "$PWD/.artifacts/game-free-build" \
+            -p:EnableCodeSigning=false \
+            -p:BuildIpa=false \
+            -p:RALIncludeJit=false
+
+      - name: Package game-free IPA
+        run: |
+          app_path="$PWD/.artifacts/game-free-build/bin/RotatingArtLauncher.iOS/release_ios-arm64/RotatingArtLauncher.iOS.app"
+          test -f "$app_path/Info.plist"
+          rm -rf "$PWD/.artifacts/game-free-ipa"
+          mkdir -p "$PWD/.artifacts/game-free-ipa/Payload"
+          ditto "$app_path" "$PWD/.artifacts/game-free-ipa/Payload/RotatingArtLauncher.iOS.app"
+          ditto -c -k --keepParent "$PWD/.artifacts/game-free-ipa/Payload" \
+            "$PWD/.artifacts/game-free-ipa/tMLPocket-game-free-unsigned.ipa"
+          unzip -tq "$PWD/.artifacts/game-free-ipa/tMLPocket-game-free-unsigned.ipa"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tml-pocket-ios-game-free-${{ github.run_id }}
+          path: |
+            .artifacts/game-free-ipa/tMLPocket-game-free-unsigned.ipa
+            .artifacts/game-free-build/bin/RotatingArtLauncher.iOS/release_ios-arm64/RotatingArtLauncher.iOS.app
+          if-no-files-found: error
+          compression-level: 0

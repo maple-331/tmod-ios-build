@@ -1,0 +1,310 @@
+import { useEffect, useState } from 'react';
+import { Badge, Button, SettingRow, Switch } from '../../components/ui';
+import { Select } from '../../components/form-controls';
+import { MemoryAllocationSetting } from './memory-allocation';
+import { useGameActions } from '../game-actions';
+import { nativeRequest } from '../../native/bridge';
+import type { NativePreferences } from '../../native/models';
+import { useTranslation } from '../../i18n';
+
+export function NativeRuntimeSettings() {
+  const { t } = useTranslation();
+  const { nativeState, showInfo, notify } = useGameActions();
+  const [childLimit, setChildLimit] = useState('unknown');
+  useEffect(() => {
+    let mounted = true;
+    const refresh = () => void nativeRequest<string>('system.childProcessLimit')
+      .then((status) => { if (mounted) setChildLimit(status); })
+      .catch(() => { if (mounted) setChildLimit('unknown'); });
+    refresh();
+    window.addEventListener('launcher:files-resume', refresh);
+    return () => {
+      mounted = false;
+      window.removeEventListener('launcher:files-resume', refresh);
+    };
+  }, []);
+  return (
+    <section className="settings-section">
+      <h2>{t('游戏与运行')}</h2>
+      <div className="panel">
+        <SettingRow
+          title={t('启动前校验')}
+          description={t('检查实际资源、模组依赖和补丁目标版本。')}
+        >
+          <Badge tone="green">{t('始终启用')}</Badge>
+        </SettingRow>
+        <SettingRow title={t('CPU 调度')} description={t('按实例保存，下次启动游戏时生效。无法识别性能核时沿用系统调度。')}>
+          <Select
+            label={t('CPU 调度')}
+            value={nativeState?.preferences.cpuScheduling ?? 'system'}
+            options={[
+              ['system', t('系统默认')],
+              ['performance', t('游戏主线程优先使用性能核（实验）')],
+            ]}
+            onChange={(cpuScheduling) => void nativeRequest('settings.save', { preferences: { cpuScheduling } })
+              .catch((error: Error) => notify(t(error.message)))}
+          />
+        </SettingRow>
+        {childLimit !== 'unsupported' && (
+          <SettingRow title={t('停止限制子进程')} description={[
+            t('在系统开发者选项中打开「停止限制子进程」，并保持开发者选项开启，以减少子进程被系统结束的情况。'),
+            t(childLimit === 'unrestricted' ? '已停止限制。' : childLimit === 'restricted' ? '系统仍在限制子进程。' : '请在系统设置中确认开关状态。'),
+          ].join(' ')}>
+            <Button variant="ghost" onClick={() => void nativeRequest<boolean>('system.developerOptions')
+              .then((direct) => { if (!direct) notify(t('请在系统设置中搜索开发者选项。')); })
+              .catch((error: Error) => notify(t(error.message)))}>
+              {t('打开开发者选项')}
+            </Button>
+          </SettingRow>
+        )}
+        {nativeState?.discordPresenceAvailable && (
+          <SettingRow
+            title={t('Discord 游戏状态')}
+            description={t('游玩时通过本机 Discord 应用显示正在游玩的模组状态。下次启动游戏时生效。')}
+          >
+            <Switch
+              label={t('Discord 游戏状态')}
+              checked={nativeState?.preferences.discordPresence !== false}
+              onChange={(discordPresence) => void nativeRequest('settings.save', { preferences: { discordPresence } })
+                .catch((error: Error) => notify(t(error.message)))}
+            />
+          </SettingRow>
+        )}
+        <SettingRow title={t('启动参数')} description={t('每行一个参数，在下一次启动生效。')}>
+          <Button variant="ghost" onClick={() => showInfo('launch-args')}>
+            {t('编辑参数')}
+          </Button>
+        </SettingRow>
+      </div>
+    </section>
+  );
+}
+
+export function NativeRenderingSettings() {
+  const { t } = useTranslation();
+  const { nativeState, notify } = useGameActions();
+  const rendererOptions = nativeState?.renderers?.length
+    ? nativeState.renderers
+    : [
+        {
+          identity: 'native',
+          packageName: '',
+          packageVersion: '',
+          rendererId: 'native',
+          displayName: '系统原生 OpenGL ES 3',
+          description: '',
+          backend: 'native',
+        },
+        {
+          identity: 'vulkan',
+          packageName: '',
+          packageVersion: '',
+          rendererId: 'vulkan',
+          displayName: 'SDL GPU · Vulkan',
+          description: 'SDL2-compat + SDL3 GPU',
+          backend: 'vulkan',
+        },
+      ];
+  const selectedRenderer = nativeState?.preferences.rendererPlugin ?? 'native';
+  const rendererSelection = rendererOptions.some(
+    (renderer) => renderer.identity === selectedRenderer,
+  )
+    ? selectedRenderer
+    : 'native';
+  const preferences = nativeState?.preferences;
+  const save = (patch: Partial<NativePreferences>) =>
+    void nativeRequest('settings.save', { preferences: patch }).catch((error: Error) => notify(t(error.message)));
+  return (
+    <section className="settings-section">
+      <div className="panel settings-glass-group">
+        <h2>{t('游戏渲染')}</h2>
+        <SettingRow title={t('渲染模式')} description={t('选择 SDL2/FNA3D 图形后端。')}>
+          <Select
+            label={t('渲染器')}
+            value={rendererSelection}
+            options={rendererOptions.map((renderer) => [
+              renderer.identity,
+              !renderer.packageName
+                ? t(renderer.displayName)
+                : `${renderer.displayName} · ${renderer.packageName}${renderer.packageVersion ? ` ${renderer.packageVersion}` : ''}`,
+            ])}
+            onChange={(rendererPlugin) =>
+              void nativeRequest('settings.save', { preferences: { rendererPlugin } }).catch(
+                (error: Error) => notify(t(error.message)),
+              )
+            }
+          />
+        </SettingRow>
+        {rendererSelection === 'native' && (
+          <SettingRow title={t('GLES 离屏渲染优化（实验）')} description={t('允许 GPU 跳过读取即将重绘的临时画面。下次启动游戏时生效。')}>
+            <Switch label={t('GLES 离屏渲染优化（实验）')} checked={nativeState?.preferences.glesDiscardTargets === true}
+              onChange={(glesDiscardTargets) => void nativeRequest('settings.save', { preferences: { glesDiscardTargets } })
+                .catch((error: Error) => notify(t(error.message)))} />
+          </SettingRow>
+        )}
+        {(rendererSelection === 'native' || rendererSelection === 'vulkan') && (
+          <SettingRow title={t('节省纹理内存（实验）')} description={t('支持 ASTC 的设备可压缩游戏和模组纹理。首次启动可能较慢，贴图细节可能略有变化。重启游戏后生效。')}>
+            <Switch label={t('节省纹理内存（实验）')} checked={nativeState?.preferences.textureMemorySaving === true}
+              onChange={(textureMemorySaving) => void nativeRequest('settings.save', { preferences: { textureMemorySaving } })
+                .catch((error: Error) => notify(t(error.message)))} />
+          </SettingRow>
+        )}
+        {rendererSelection === 'vulkan' && (
+          <SettingRow title={t('Vulkan 性能日志')} description={t('每 120 帧记录上传量、跳过的空提交和等待耗时。下次启动游戏时生效。')}>
+            <Switch label={t('Vulkan 性能日志')} checked={nativeState?.preferences.vulkanDiagnostics === true}
+              onChange={(vulkanDiagnostics) => void nativeRequest('settings.save', { preferences: { vulkanDiagnostics } })
+                .catch((error: Error) => notify(t(error.message)))} />
+          </SettingRow>
+        )}
+        <SettingRow
+          title={t('内部渲染分辨率')}
+          description={t('降低分辨率可减轻绘制负担，画面会变软，视野也可能缩小。下次启动生效。')}
+        >
+          <Select
+            label={t('内部渲染分辨率')}
+            value={nativeState?.preferences.fixed1080p ? 'fixed' : String(nativeState?.preferences.renderResolutionPercent ?? 100)}
+            options={[
+              ['100', t('原始分辨率（关闭）')],
+              ['fixed', '2400 × 1080'],
+              ['75', '75%'],
+              ['60', t('60%（受游戏最低分辨率限制）')],
+            ]}
+            onChange={(value) =>
+              void nativeRequest('settings.save', {
+                preferences: value === 'fixed' ? { fixed1080p: true } : { fixed1080p: false, renderResolutionPercent: Number(value) },
+              }).catch((error: Error) => notify(t(error.message)))
+            }
+          />
+        </SettingRow>
+        <SettingRow title={t('解锁高刷新率')} description={t('下次启动游戏时请求屏幕支持的最高刷新率。配合 120 FPS 补丁使用，实际帧率取决于系统设置和游戏负载。')}>
+          <Switch
+            label={t('解锁高刷新率')}
+            checked={nativeState?.preferences.highRefreshRate !== false}
+            onChange={(highRefreshRate) => void nativeRequest('settings.save', { preferences: { highRefreshRate } })
+              .catch((error: Error) => notify(t(error.message)))}
+          />
+        </SettingRow>
+      </div>
+      <div className="panel settings-glass-group">
+        <h2>{t('低配性能设置')}</h2>
+        <MemoryAllocationSetting />
+        <SettingRow title={t('.NET 内存回收')} description={t('提高内存回收频率，减少游戏和模组的内存占用。回收更频繁时可能出现短暂停顿。')}>
+          <Select label={t('.NET 内存回收')} value={preferences?.managedMemoryMode ?? 'default'}
+            options={[[ 'default', t('系统默认') ], [ 'balanced', t('均衡') ], [ 'aggressive', t('更省内存') ]]}
+            onChange={(value) => save({ managedMemoryMode: value as NativePreferences['managedMemoryMode'] })} />
+        </SettingRow>
+        {(rendererSelection === 'native' || rendererSelection === 'vulkan') && (
+          <SettingRow title={t('纹理备份存到磁盘（实验）')} description={t('将原版及模组纹理的无损备份写入临时缓存，减少常驻内存。读取原像素时会产生额外磁盘访问。')}>
+            <Switch label={t('纹理备份存到磁盘（实验）')} checked={preferences?.textureOriginalsOnDisk !== false}
+              onChange={(textureOriginalsOnDisk) => save({ textureOriginalsOnDisk })} />
+          </SettingRow>
+        )}
+        <p className="settings-note">{t('按实例保存，重启游戏后生效。')}</p>
+      </div>
+    </section>
+  );
+}
+
+type TapSettings = { SingleTapLeftClick?: boolean };
+
+function SingleTapSetting() {
+  const { t } = useTranslation();
+  const [checked, setChecked] = useState<boolean>();
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    let active = true;
+    void nativeRequest<TapSettings>('controls.read').then(
+      (settings) => { if (active) setChecked(settings.SingleTapLeftClick === true); },
+      (failure: Error) => { if (active) setError(failure.message); },
+    );
+    return () => { active = false; };
+  }, []);
+
+  async function save(value: boolean) {
+    setSaving(true);
+    setError('');
+    try {
+      const settings = await nativeRequest<TapSettings>('controls.save', {
+        category: 'controls', settings: { SingleTapLeftClick: value },
+      });
+      setChecked(settings.SingleTapLeftClick === true);
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : 'Android 操作失败');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const title = t('单指点按映射为鼠标左键');
+  return (
+    <SettingRow title={title} description={error ? t(error) : t('直接触控时，单指轻点会在触点位置单击左键。下次启动游戏时生效。')}>
+      <Switch label={title} checked={checked === true} disabled={checked === undefined || saving} onChange={save} />
+    </SettingRow>
+  );
+}
+
+export function NativeControlsSettings() {
+  const { t } = useTranslation();
+  const { nativeState } = useGameActions();
+  return (
+    <section className="settings-section">
+      <div className="panel settings-glass-group">
+        <h2>{t('触控与输入')}</h2>
+        <SettingRow
+          title="MobileJoystick"
+          description={t('随启动器加载的游戏补丁，提供双摇杆、触屏背包、菜单与地图。')}
+        >
+          <Badge tone="green">{t('内置触控系统')}</Badge>
+        </SettingRow>
+        <SingleTapSetting key={nativeState?.activeInstance} />
+        <SettingRow title={t('文本输入')} description={t('游戏内使用 Android 系统键盘。')}>
+          <Badge>{t('系统键盘')}</Badge>
+        </SettingRow>
+      </div>
+    </section>
+  );
+}
+
+export function NativeStorageSettings() {
+  const { t } = useTranslation();
+  const { nativeState, notify, showInfo, tasks } = useGameActions();
+  return (
+    <section className="settings-section">
+      <div className="panel settings-glass-group">
+        <h2>{t('存储与下载')}</h2>
+        <SettingRow title={t('游戏与用户数据')} description={t('资源、存档与模组分开保存。')}>
+          <Button variant="ghost" onClick={() => showInfo('storage-paths')}>
+            {t('查看目录')}
+          </Button>
+        </SettingRow>
+        <SettingRow title={t('存档备份')} description={t('备份或恢复当前实例中的角色和世界。')}>
+          <Button variant="ghost" onClick={() => showInfo('save-backups')}>
+            {t('管理备份')}
+          </Button>
+        </SettingRow>
+        <SettingRow title={t('仅在 Wi-Fi 下下载')} description={t('启用后阻止使用计费网络下载。')}>
+          <Switch
+            label={t('仅在 Wi-Fi 下下载')}
+            checked={nativeState?.preferences.wifiOnly === true}
+            onChange={(wifiOnly) =>
+              void nativeRequest('settings.save', { preferences: { wifiOnly } }).catch(
+                (error: Error) => notify(t(error.message)),
+              )
+            }
+          />
+        </SettingRow>
+        <SettingRow title={t('下载任务')} description={t('查看进度，暂停或继续下载 tML 版本。')}>
+          <Button variant="ghost" onClick={tasks}>
+            {t('查看任务')}
+          </Button>
+        </SettingRow>
+        <SettingRow title={t('缓存管理')} description={t('仅清理启动器下载临时文件。')}>
+          <Button variant="ghost" onClick={() => showInfo('cache')}>
+            {t('管理缓存')}
+          </Button>
+        </SettingRow>
+      </div>
+    </section>
+  );
+}

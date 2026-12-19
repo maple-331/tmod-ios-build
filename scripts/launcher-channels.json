@@ -1,0 +1,580 @@
+{
+  "ather2d_ios_release": {
+    "name": "Ather2D",
+    "version": "0.1.6",
+    "build": 7,
+    "bundle_id": "com.ralaunch.ios",
+    "artifacts": [
+      {
+        "path": "helper/runtime/launcher.ipa",
+        "sha256": "84dd2fd0e7f64ffe2d7322cb75fe31232b179922907150f0249b6e6ff3947228"
+      },
+      {
+        "path": "helper/native/build/resources/osx-arm64/runtime/launcher.ipa",
+        "sha256": "84dd2fd0e7f64ffe2d7322cb75fe31232b179922907150f0249b6e6ff3947228"
+      },
+      {
+        "path": "helper/native/build/resources/win-x64/runtime/launcher.ipa",
+        "sha256": "84dd2fd0e7f64ffe2d7322cb75fe31232b179922907150f0249b6e6ff3947228"
+      },
+      {
+        "path": "helper/native/build/resources/linux-x64/runtime/launcher.ipa",
+        "sha256": "84dd2fd0e7f64ffe2d7322cb75fe31232b179922907150f0249b6e6ff3947228"
+      }
+    ]
+  },
+  "ather2d_desktop_companion": {
+    "version": "0.2.0"
+  },
+  "preview": {
+    "name": "TMLPocket",
+    "version": "0.1.27",
+    "build": 48,
+    "bundle_id": "com.ral.tmlpocketios",
+    "private_non_release": true,
+    "merged_into_ather2d": false,
+    "artifact": "dist/tModLoader-Preview-0.1.27-48.ipa",
+    "base_engine_version": "0.1.27",
+    "base_engine_build": 43,
+    "changes": [
+      "User-verified terrain buffer isolation",
+      "HDR lighting in device testing"
+    ],
+    "ipa_bytes": 254242472,
+    "artifact_sha256": "663e7c1debde966e0827bee2d07c161c5e368f4fa77021d19abc07991cd5886a",
+    "provisioning": {
+      "profile_uuid": "45270748-c94a-49ce-b409-222b35b257ba",
+      "expires_utc": "2027-11-13T06:21:58Z",
+      "provisioned_device_count": 20,
+      "previous_devices_preserved": false,
+      "missing_previous_device_count": 2,
+      "application_identifier": "6GM6D5323E.*"
+    },
+    "native_controls_debug": {
+      "artifact": "dist/tModLoader-Preview-0.1.27-48-swiftui-debug-bundled.ipa",
+      "ipa_bytes": 274385975,
+      "artifact_sha256": "7f823d6d9167cf926b193cb7390fdb350cea2aac61500b37eac203e02898019d",
+      "private_non_release": true,
+      "complete_android_parity": false,
+      "changes": [
+        "Native controls and original texture support",
+        "Save/exit and achievements through pause-safe UI bridge",
+        "Android column-first hotbar order and fitting",
+        "Default toolbar migration preserving custom layouts",
+        "Functional armor, vanity, dye and trash inventory slots",
+        "338 original generated drawing recipes rendered through native Core Graphics for control and menu artwork"
+      ],
+      "remaining": [
+        "Dynamic item artwork and complete Android game UI/control parity unfinished"
+      ]
+    },
+    "source_gameplay_ui": {
+      "artifact": "dist/tModLoader-Preview-0.1.27-48-source-gameplay-ui.ipa",
+      "ipa_bytes": 290299144,
+      "artifact_sha256": "94d4524ade34085bb8b4df0edcbe9fb607457f4cf6ceb1db5dab7492c7c904f1",
+      "private_non_release": true,
+      "base_engine_build": 43,
+      "runtime_fallbacks": "Pinned Terraria 1.3 engine for missing 1.4 APIs and unprepared menu hooks",
+      "changes": [
+        "Source-translated native selection, pause/settings and control/interface editors",
+        "Original control input/rendering and inventory layout through PocketUIBridge",
+        "Source bitmap fonts, drawing recipes, transactional Apply and native touch contacts"
+      ],
+      "validation": "scripts/test-gameplay-parity/README.md"
+    },
+    "source_gameplay_ui_inventory_fix": {
+      "artifact": "dist/tModLoader-Preview-0.1.27-48-inventory-fixes.ipa",
+      "ipa_bytes": 290301853,
+      "artifact_sha256": "90e3cec6a7674fdb7f8bdf8821c2eb62d8a72afd89a76e90e8381a580965e866",
+      "private_non_release": true,
+      "base_engine_build": 43,
+      "changes": [
+        "Source housing page with legacy NPC and room APIs",
+        "Inventory touch and simulator mouse edges retained before gameplay consumption",
+        "Native crafting fallback retains source Bag and Settings toolbar",
+        "Selection handoff suppresses engine selector while native UI prepares; first tap accepted",
+        "Source inventory Tools popup and unavailable legacy feature glyphs",
+        "Save and exit reset across successive world sessions"
+      ],
+      "validation": "scripts/test-gameplay-parity/README.md"
+    },
+    "source_gameplay_ui_bestiary_errors": {
+      "artifact": "dist/tModLoader-Preview-0.1.27-48-bestiary-errors.ipa",
+      "ipa_bytes": 290303440,
+      "artifact_sha256": "3f12dbb470f6ab422f10351a355ee73fa9b2d174de62fca8f9078e389c19ff8c",
+      "private_non_release": true,
+      "base_engine_build": 43,
+      "changes": [
+        "Bestiary probes loaded runtime APIs and opens the provided UI when available",
+        "Missing Bestiary APIs and API exceptions show verbose UIKit errors without dismissing pause",
+        "All source bridge action errors are presented on screen once per request"
+      ],
+      "validation": "Missing API, available UIState and throwing API regressions passed; Swift simulator/device builds passed; pinned package verifier passed"
+    },
+    "source_gameplay_ui_bestiary_visible_error": {
+      "artifact": "dist/tModLoader-Preview-0.1.27-48-bestiary-visible-error.ipa",
+      "ipa_bytes": 290304077,
+      "artifact_sha256": "c1deb9676c9fed7aeeab67414eea35e6763227c240ffbe9b9cddf0124a41b775",
+      "private_non_release": true,
+      "base_engine_build": 43,
+      "changes": [
+        "Bestiary added to native transport allowlist",
+        "Transport failures show UIKit errors before returning to engine UI",
+        "Runtime Bestiary capability and exception details shown on screen"
+      ],
+      "validation": "Production native transport and bridge regressions passed; simulator/device builds and pinned package checks passed; clicking Bestiary visibly showed Game action failed with runtime v1.3.5.3 and missing API details in the simulator"
+    },
+    "source_crafting_ui": {
+      "artifact": "dist/tModLoader-Preview-0.1.27-48-source-crafting.ipa",
+      "ipa_bytes": 290314355,
+      "artifact_sha256": "4195ce2d87dfc35ca314bc83af770a263aab452299f68221446f08b0834a4cb8",
+      "private_non_release": true,
+      "base_engine_build": 43,
+      "changes": [
+        "Source crafting recipe grid and compact mode replace whole-tab engine fallback",
+        "Original category/search/paging and held craft action with runtime crafting APIs",
+        "Native iOS search prompt and source crafting interface editor region"
+      ],
+      "validation": "Bridge, simulator/device builds and source geometry/input regressions passed. Simulator verified source recipe grid, recipe selection, one Wood Platform craft (wood 24 to 23, platforms 2 to 4), compact mode, native search entry/filtering, search clear and category picker. Category selection and pagination not exercised in the final simulator run. Original Autopause restored and world saved."
+    },
+    "hud_target_lock_fix": {
+      "artifact": "dist/tModLoader-Preview-0.1.27-48-hud-target-lock.ipa",
+      "ipa_bytes": 290316533,
+      "artifact_sha256": "7f045cc4d77de9db6e1f18b83de30883f6cb18de056a6807fca01f07f897683e",
+      "private_non_release": true,
+      "base_engine_build": 43,
+      "changes": [
+        "Upstream classic health/mana toolbar placement and buff grid through prepared managed draw hooks",
+        "Saved Life/Mana/Buffs profiles and inverse hover-coordinate mapping",
+        "Legacy target-lock usability scoped to helper calls with input-mode restoration"
+      ],
+      "validation": "Source/input parity suite, 25 HUD scale/viewport cases, target-lock scope/exception tests and simulator/device builds passed; pinned package checks passed. Combat acquisition not yet verified. Installed final bridge hash verified. Health/mana toolbar clearance checked in simulator controls preview; no active buff or combat target-acquisition visual check. World saved after testing."
+    },
+    "team_selection_fix": {
+      "artifact": "dist/tModLoader-Preview-0.1.27-48-team-selection.ipa",
+      "ipa_bytes": 290316893,
+      "artifact_sha256": "2d5c3dd3972664fe4301b08e956354f448bca3bd6b5fe5efbbcda8b6a31458a4",
+      "private_non_release": true,
+      "base_engine_build": 43,
+      "changes": [
+        "Preserve source PvP/team layout, eligibility checks and network packets",
+        "UI-clock expiry cap for source-owned team/PvP cooldowns without double-counting engine ticks",
+        "Restore upstream team/PvP tooltips with remaining cooldown time"
+      ],
+      "validation": "Bridge/device build, complete parity suite and owned cooldown regression tests passed; pinned package verification and embedded bridge hash passed. Simulator verified team 0 to red to green to team 0 with inventory Autopause enabled. Original Autopause restored and world saved/exited. Multiplayer server synchronization not tested."
+    },
+    "native_mod_browser": {
+      "artifact": "dist/tModLoader-Preview-0.1.27-48-mod-browser.ipa",
+      "ipa_bytes": 293268806,
+      "artifact_sha256": "70f4c76316f35ca18f463cbccc735845635a72578778669e2ddced2e0c098b9b",
+      "private_non_release": true,
+      "base_engine_build": 43,
+      "changes": [
+        "Native SwiftUI Steam Workshop mod browser following reference catalog and title ranking",
+        "Anonymous Steam queries, tags/sorts, 21-item paging, mod details and dependency download choice",
+        "Verified direct/manifest CDN downloads, progress, cancellation and global Downloads panel",
+        "TMOD integrity/identity/loader selection and atomic installation with explicit incompatibility errors",
+        "Narrow SteamKit iOS process-clock and managed HTTP transport adaptations; pinned game binaries unchanged"
+      ],
+      "validation": "Simulator verified live catalog/thumbnails, Recipe Browser search/details, 1.36 MB real download/progress, explicit legacy-loader incompatibility error and global Downloads panel. Tests passed for title ranking, filters/paths, hashes, identity, multi-loader package selection, cancellation preserving existing files; live filtered page 2, details, CDN and modern package install into temporary test folder. Simulator/device builds and pinned package verifier passed; packaged launcher/SteamKit/bridge bytes and Swift Mach-O sections match current builds. Dependency graph downloads and every sort mode not individually exercised in simulator. Final full simulator install verified live catalog and exact Recipe Browser title ranked first."
+    },
+    "legacy_mod_mirror": {
+      "artifact": "dist/tModLoader-Preview-0.1.27-48-legacy-mod-mirror.ipa",
+      "ipa_bytes": 293288566,
+      "artifact_sha256": "5fb296af3db09bdfd49368f924c14504cf78cc71ff18aa2e9d4a3adeb3f579e1",
+      "private_non_release": true,
+      "base_engine_build": 43,
+      "changes": [
+        "Terraria 1.3 profiles default to SGKoi archive; choosing Steam version 1.3 switches sources",
+        "Native source menu retains Steam for newer profiles and manual use",
+        "SGKoi search, historic download/name/update sorting, side filters, page navigation and details",
+        "Bounded HTTPS downloads, metadata/hash/loader validation and dependency installation",
+        "Pinned game runtime, existing saves and mod enablement unchanged"
+      ],
+      "validation": "Simulator blank 1.3/all-time search showed 7,861 entries; native RecipeBrowser v0.8.9.1 / loader 0.11.8.3 download/install passed (503,153 bytes). Test library restored afterward. Live tests passed for empty query, page 2/side filter, RecipeBrowser, RecipeBrowserToMagicStorage and dependencies in temporary folder; identifier/host validation and sparse metadata regression passed. Simulator/device builds, package/current-build comparisons and pinned verifier passed. Final full simulator install also verified Steam remains available; empty query + Period All time + version 1.3 automatically switched to SGKoi and returned 7,861 entries."
+    },
+    "mod_switches": {
+      "artifact": "dist/tModLoader-Preview-0.1.27-48-mod-switches.ipa",
+      "ipa_bytes": 293311024,
+      "artifact_sha256": "a6356ef66351f6abe6742577876377356a9f278309d0bf77ccf02c4438eb2516",
+      "private_non_release": true,
+      "base_engine_build": 43,
+      "changes": [
+        "Native Installed-tab switches save canonical Mods/enabled.json using internal TMOD names",
+        "Enable installed required dependencies; disable selected dependents; protect launcher patches",
+        "Read legacy/compressed metadata and preserve invalid configuration with visible errors"
+      ],
+      "validation": "Simulator enabled and disabled real Recipe Browser through native switches; enabled.json verified both ways without opening game; test library restored. Dependency/missing/version/cycle/duplicate/protected/configuration preservation tests passed. Simulator/device builds and pinned package verifier passed; package 293311024 bytes; packaged launcher/SteamKit/bridge match current device build."
+    },
+    "bridge_versions": {
+      "artifact": "dist/tModLoader-Preview-0.1.27-48-bridge-versions.ipa",
+      "ipa_bytes": 293313510,
+      "artifact_sha256": "a3fac4fe2f286c5aa8e58576b1d40b0d7d490417ece6b00afd42fbe12468357e",
+      "private_non_release": true,
+      "base_engine_build": 43,
+      "changes": [
+        "Detect selected loader version and select explicitly compatible PocketUIBridge package from bundled catalog",
+        "Validate bridge hash/header before changing installed mods; descriptive unsupported-loader error",
+        "Reuse loader detection for mod browser; refresh catalog hash during bridge build"
+      ],
+      "limitations": "Only the existing 0.11.8.11 bridge is bundled. Modern loader bridge builds are not supplied by this change.",
+      "validation": "Version detection, separate-version fixture selection, actual bundled catalog/hash, unsupported-loader, tampering and enabled-incompatible preservation tests passed. Simulator/device builds and launcher startup passed. Pinned runtime/package verifier passed; packaged launcher/catalog/bridge match device build."
+    },
+    "multiversion_bridge": {
+      "artifact": "dist/tModLoader-Preview-0.1.27-48-multiversion-bridge.ipa",
+      "ipa_bytes": 294304337,
+      "artifact_sha256": "f0f86c01a248f552c57f1ddc640ae8eacdd964bba6f7a5071c3666701a33534a",
+      "private_non_release": true,
+      "base_engine_build": 43,
+      "bridge_loader_versions": [
+        "0.11.8.11",
+        "2026.3.3.0"
+      ],
+      "changes": [
+        "Separate compiled legacy and modern TMODs, automatically selected from detected loader build",
+        "Modern ModSystem/ModPlayer, resource and inventory API adapters; source layouts retained",
+        "20 managed UI hooks for modern iOS runtime; verified automatic upgrade of known existing prepared runtime with original backups",
+        "Fresh modern preparation includes hooks and verified capability marker",
+        "Detect loader build from informational version instead of Terraria assembly version"
+      ],
+      "validation": "Modern actual-loader tests passed for TMOD/assembly reader, namespace and lifecycle types, all 20 hook add/remove operations, verified automatic runtime upgrade, retry, unknown-input preservation and fresh preparation. Simulator selected/installed modern bridge, applied runtime update, completed sandbox/content setup and reached main menu; live bridge protocol version 2 confirmed. Test-only modern resources archived and original legacy launcher selection restored. Legacy bridge bytes unchanged. Simulator/device builds and pinned package verifier passed; packaged launcher/catalog/both bridges match device build. World inventory/editor interactions were not exercised in the modern simulator."
+    },
+    "game_installer": {
+      "artifact": "dist/tModLoader-Preview-0.1.27-48-game-installer.ipa",
+      "ipa_bytes": 296376568,
+      "artifact_sha256": "d50cb8af0e13e98acc327c5f5d65790aee367f2f05e84f0c020387fd84826a3a",
+      "private_non_release": true,
+      "base_engine_build": 43,
+      "changes": [
+        "Native Steam login, Steam Guard and opt-in Keychain refresh-token storage",
+        "Owned Terraria macOS depot downloads with branch/build selection and exact manifest overrides",
+        "Official GitHub tML release catalog/downloads and verified iOS preparation for supported loaders",
+        "Versioned installations, recoverable activation and version-specific tML data folders"
+      ],
+      "validation": "Simulator/device builds and pinned package verifier passed. Native Steam login/mobile-app approval/ownership, branch selector, complete 775.68 MiB licensed Terraria 1.4.6.2 download with all 16034 files verified, installation and activation passed. Native GitHub catalog/download/preparation/activation of tML 2026.03.3.0 against the Steam resources passed; user reached world creation and startup logs confirmed generation. Native transfer cancellation preserved existing installs. Backend tests also cover Guard/code/denial states, secret-free snapshots, public metadata, path safety, both supported legacy/modern GitHub archives, recoverable activation and per-version saves. Packaged launcher/SteamKit/manifests and Swift framework text sections match device build. Every historical manifest/branch, remember-token persistence and completed in-world gameplay were not individually validated."
+    },
+    "automatic_tml_preparation": {
+      "artifact": "dist/tModLoader-Preview-0.1.27-48-automatic-tml.ipa",
+      "ipa_bytes": 283504987,
+      "artifact_sha256": "45f20530dcaca33f8bcce27b43ed367dde95bc95273a7b65e3d9ef58bb106d36",
+      "private_non_release": true,
+      "base_engine_build": 43,
+      "changes": [
+        "Automatic on-device preparation of selected legacy, 1.4.3 and 1.4.4 tML releases using structural patch matching",
+        "Validate selected engine identity, generate managed hooks and adapt API-checked per-release PocketUIBridge packages",
+        "Prepare cached download-only installations automatically and activate recoverably with version-specific saves",
+        "Handle older platform/SDL probes, streaming music banks, static initializer reflection and eager-JIT requests",
+        "Isolate loaded assembly images and suppress desktop global resolvers for engine-family switching",
+        "Omit host debug symbols from private IPA while preserving frozen runtime and game assets"
+      ],
+      "validation": "Simulator/device builds and pinned package verifier passed. Native GitHub download/preparation/activation and launch reached player selection for 2026.10.3.1 and 2022.09.48.2. Final simulator prepared/activated cached 0.11.8.10 and reached its main menu; same-session 0.11.8.10 exit to 2022.09.48.2 main menu and return passed after resolver isolation. Backend installation/bridge checks passed for 0.11.8.10, 2022.09.48.2, 2026.10.3.1 and 2026.11.2.1; 2024.12.3.1 and 2025.06.3.0 passed preparation/API adaptation. Regression checks cover reactivation, cancellation, hashes, tampering, static initialization, image isolation and desktop resolver cleanup. Packaged managed/assets files and Swift code match device build. Every historical tag, in-world interactions and third-party mod combination were not individually validated."
+    },
+    "download_only": {
+      "path": "dist/tModLoader-Preview-0.1.27-48-download-only.ipa",
+      "bytes": 56337469,
+      "sha256": "27f5a422a6fa41902b677df55568564df4aa3594c15d52499c62bdbc02c7b225",
+      "bundled_games": false,
+      "native_validation": "Official 0.11.8.11 GitHub download, frozen XR reconstruction, Steam 1.4.6.2 content overlay, activation, language/welcome/main menu and launcher return; no bundled game directory",
+      "preserved_player_world_files": 12,
+      "matching_device_managed_and_asset_files": 963
+    },
+    "version_management": {
+      "path": "dist/tModLoader-Preview-0.1.27-48-uninstall.ipa",
+      "bytes": 56344770,
+      "sha256": "cb2b6f17486d614e218591adeeea69ac7fd6c51fab11c914e1104c02e851c491",
+      "preserved_save_mod_files": 49,
+      "preserved_active_runtime_files": 28,
+      "removed_test_versions": [
+        "2026.10.3.1",
+        "2022.9.48.2",
+        "2026.3.3.0",
+        "0.11.8.10"
+      ],
+      "active_tml": "0.11.8.11",
+      "matching_managed_asset_files": 963,
+      "matching_swift_text_sections": 20,
+      "validation": "Simulator uninstall buttons, active protection and confirmation/cancellation; repository uninstall with save/mod checksums and matching backup cleanup; simulator/device builds and signed download-only baseline verification"
+    },
+    "modern_ui_bridge": {
+      "path": "dist/tModLoader-Preview-0.1.27-48-modern-ui.ipa",
+      "bytes": 55978396,
+      "sha256": "0512def6ac03e1b4c0ae73db197957014a46bc58d58cc5cf339af6eed552618d",
+      "private_non_release": true,
+      "base_engine_build": 43,
+      "changes": [
+        "Compile pinned Android equipment/loadout/mod-slot paging and inventory builder-toggle methods into modern 1.4.4 bridge",
+        "Adapt Android UnsafeAccessor extern methods to cached reflection for tML eager JIT; retain original vendored source",
+        "Restore required bridge enablement on launch when Pocket controls are selected; preserve other enabled mods and disabled choice with Pocket controls off"
+      ],
+      "validation": "Superseded by inventory_input artifact and its completed native XCUITest validation. Simulator/device builds, generated Android-method behavior, actual runtime/FNA field checks, compiled managed-RVA checks and signed download-only baseline verification passed. Live tML 2026.3.3.0 loaded existing player/world. Android raw mouse and unscaled/UI zoom scope corrected right-side hit testing. Live loadout 0->1->2->0, actual torch crafting, category picker and native search/filter passed. Seven XCUITest cases then verified native Housing navigation, bag return/close without Settings/Resume, tools popup, Block Swap 0->1->0, crafting inventory close/reopen, and Save & exit to main menu. No bridge errors. Legacy/1.4.3 packages remain byte-identical. Third-party mod accessory slots and physical-device gameplay are not covered by this simulator pass."
+    },
+    "inventory_input": {
+      "path": "dist/tModLoader-Preview-0.1.27-48-inventory-input.ipa",
+      "bytes": 56353864,
+      "sha256": "342a7e33e3d5ae9fdba9feb77a5f2cf072cb53833bff91fc4a37e37c21724648",
+      "private_non_release": true,
+      "base_engine_build": 43,
+      "changes": [
+        "Modern inventory uses Android raw mouse sampling and PlayerInput unscaled/UI zoom save/restore scope",
+        "Retain Android inventory geometry, callbacks and API-family-specific bridge packages"
+      ],
+      "validation": "Simulator/device builds, generated Android-method behavior, actual runtime/FNA field checks, compiled managed-RVA checks and signed download-only baseline verification passed. Live tML 2026.3.3.0 loaded existing player/world. Android raw mouse and unscaled/UI zoom scope corrected right-side hit testing. Live loadout 0->1->2->0, actual torch crafting, category picker and native search/filter passed. Seven XCUITest cases then verified native Housing navigation, bag return/close without Settings/Resume, tools popup, Block Swap 0->1->0, crafting inventory close/reopen, and Save & exit to main menu. No bridge errors. Legacy/1.4.3 packages remain byte-identical. Third-party mod accessory slots and physical-device gameplay are not covered by this simulator pass."
+    },
+    "hud_controls": {
+      "path": "dist/tModLoader-Preview-0.1.27-48-hud-controls-safe-area.ipa",
+      "private_non_release": true,
+      "base_engine_build": 43,
+      "changes": [
+        "Use pinned Android MobileResourceLayoutSystem for modern life, mana, buffs, hover, bars and information displays",
+        "Add verified incremental runtime upgrade with 23 managed hooks; use upstream grouped-bar fallback without IL hooks",
+        "Keep legacy and 1.4.3 bridge packages byte-identical",
+        "Pass UIKit safe insets through Android inventory edge-padding argument"
+      ],
+      "validation": "Installed tML 2026.3.3.0: native XCUITest verified target lock acquiring NPC 6, disable and reacquire, local team 0->1->2->3->0 with inventory autopause, quick-heal radial gesture producing buff 21, and screenshot showing active buff alongside health/mana clear of toolbar/minimap. Source geometry, actual hook subscriptions, warning logger ABI, runtime upgrade/retry, inventory and parity regression checks passed. Simulator/device builds and signed download-only frozen-XR verifier passed. Original team and autopause restored; saved to menu and restored pre-test world checkpoint to remove combat-test graves. Physical devices, multiplayer packet delivery, other resource styles and third-party resource overlays were not exercised live. Final safe-area update also passed local team 0->2->0 and actual three-torch crafting with the Craft button fully outside the right notch.",
+      "bytes": 56413086,
+      "sha256": "19b48ee532803603bd1a4161470c858a93a0b9914502878d10e603c7e250da0b"
+    },
+    "pause_handoff": {
+      "path": "dist/tModLoader-Preview-0.1.27-48-pause-handoff-final.ipa",
+      "bytes": 56793714,
+      "sha256": "0fb7db2b6d342e617315c56323a9fa9993d422b81e750c4ad5aec2682f579094",
+      "private_non_release": true,
+      "base_engine_build": 43,
+      "changes": [
+        "Reserve native pause drawing before opening Terraria options across all three bridge families",
+        "Refresh existing prepared bridge caches without replacing their version-specific UI or runtime hooks"
+      ],
+      "validation": "docs/pause-menu-handoff.md"
+    },
+    "workshop_resources": {
+      "path": "dist/tModLoader-Preview-0.1.27-48-workshop-resources-final.ipa",
+      "bytes": 56445971,
+      "sha256": "e52a3793941b0ae7c9b4f6d292e1014a2973d594fce1d95140979c2f8de5530b",
+      "private_non_release": true,
+      "base_engine_build": 43,
+      "changes": [
+        "Native Terraria resource-pack and world Workshop catalogs with source category filters, details and download controls",
+        "Android-source manifest-based pack and world/sidecar installer targeting selected version data folders",
+        "Validate downloaded worlds against the selected runtime world-format constant before installation"
+      ],
+      "validation": "docs/launcher-workshop-resources.md"
+    },
+    "previous_bundle_id": "com.ralaunch.tmltest",
+    "previous_name": "tModLoader Preview",
+    "previous_provisioning": {
+      "updated": "2026-12-04",
+      "profile_uuid": "1636b4ea-f32f-4ac7-9435-57ec6ea34dab",
+      "expires_utc": "2027-12-04T16:17:20Z",
+      "added_device_udid": "00008160-001479D40E30000A",
+      "provisioned_device_count": 22,
+      "previous_devices_preserved": true
+    },
+    "launcher_appearance": {
+      "artifact": "dist/TMLPocket-0.1.27-48-launcher-navigation.ipa",
+      "ipa_bytes": 51477130,
+      "artifact_sha256": "d9e8da05cc70d1d2241dc63b602411fa9810b34195a17bc8e39b92970ee667d7",
+      "bundle_id": "com.ral.tmlpocketios",
+      "name": "TMLPocket",
+      "validation": "docs/launcher-appearance-and-defaults.md",
+      "private_non_release": true
+    },
+    "local_mod_import": {
+      "artifact": "dist/TMLPocket-0.1.27-48-local-import.ipa",
+      "ipa_bytes": 51479103,
+      "artifact_sha256": "2356fe9d007fb3041770ca2a710b660072addaaad09a5bd162b1100ed43699a5",
+      "validation": "docs/launcher-appearance-and-defaults.md",
+      "native_picker_import_verified": true,
+      "mixed_valid_invalid_verified": true
+    },
+    "local_mod_import_enabled": {
+      "artifact": "dist/TMLPocket-0.1.27-48-import-enabled.ipa",
+      "ipa_bytes": 51479303,
+      "artifact_sha256": "3519ad3b6d2f7e14d39ebd6a92ee6c01be46e6ef847f563df05a08ccd67bfa2b",
+      "validation": "docs/launcher-appearance-and-defaults.md",
+      "native_import_enabled_verified": true,
+      "required_bridge_enabled_verified": true
+    },
+    "appearance_verified": {
+      "artifact": "dist/TMLPocket-0.1.27-48-appearance-verified.ipa",
+      "ipa_bytes": 51503266,
+      "artifact_sha256": "9ff3b8dfc9baf1a5c8b9fdde2ad82fb90bc79e30501c0b466f48068fbe41bdd0",
+      "validation": "docs/launcher-appearance-and-defaults.md",
+      "private_non_release": true,
+      "base_engine_build": 43,
+      "simulator_media_and_orientation_verified": true
+    },
+    "portrait_navbar_bottom": {
+      "artifact": "dist/TMLPocket-0.1.27-48-navbar-bottom.ipa",
+      "ipa_bytes": 51507398,
+      "artifact_sha256": "a04282530ed82df76a32a7b08634e0509b4099e1620d3dd1cfe14aae4eda8bd2",
+      "validation": "docs/launcher-appearance-and-defaults.md",
+      "portrait_bottom_verified": true,
+      "upside_down_visual_verified": false
+    },
+    "navbar_rotation": {
+      "artifact": "dist/TMLPocket-0.1.27-48-navbar-rotation.ipa",
+      "ipa_bytes": 51886501,
+      "artifact_sha256": "3d5c54d4b1c0a7c0e94f96881e22e810944ff1d3d72a524d8ee43cd6d65f1db3",
+      "validation": "docs/launcher-appearance-and-defaults.md",
+      "upside_down_visual_verified": true,
+      "native_menus_inverted_verified": true,
+      "landscape_cutout_fill_verified": true,
+      "private_non_release": true,
+      "base_engine_build": 43
+    },
+    "native_about": {
+      "artifact": "dist/TMLPocket-0.1.27-48-native-about.ipa",
+      "ipa_bytes": 51941401,
+      "artifact_sha256": "d049e7370d3aac15795d3ef8f806238c6207821c16bf758bad93d5e05d844c01",
+      "validation": "docs/native-about-and-licenses.md",
+      "private_non_release": true,
+      "bundled_license_texts_verified": 18,
+      "native_license_navigation_verified": true,
+      "upstream_community_links_preserved": true
+    },
+    "crash_diagnostics": {
+      "artifact": "dist/TMLPocket-0.1.27-48-crash-diagnostics.ipa",
+      "ipa_bytes": 51612260,
+      "artifact_sha256": "3353d86edc0e2861b8f3bf203918c8c0168fa12c147ddaace3762bc00b44dc6b",
+      "validation": "docs/crash-diagnostics.md",
+      "private_non_release": true,
+      "base_engine_build": 43,
+      "native_abort_recovery_simulator_verified": true,
+      "managed_native_capture_verified": true,
+      "native_report_and_zip_sharing_verified": true,
+      "saves_and_required_bridge_preserved": true,
+      "physical_device_crash_verified": false,
+      "metrickit_delivery_verified": false
+    },
+    "log_exports": {
+      "artifact": "dist/TMLPocket-0.1.27-48-log-exports.ipa",
+      "ipa_bytes": 51614135,
+      "artifact_sha256": "567cadcdf8ccd824ec14393e7d490d24497115c06e6ea5bc739afd66c1379a3c",
+      "validation": "docs/crash-diagnostics.md",
+      "private_non_release": true,
+      "game_launcher_exports_verified": true,
+      "upstream_commit": "00322cb10c3ecdc8e515004420f2ecffd2f31827"
+    },
+    "mod_compatibility": {
+      "artifact": "dist/TMLPocket-0.1.27-48-mod-compatibility.ipa",
+      "ipa_bytes": 51614242,
+      "artifact_sha256": "81838002eadb8d29a46c5f783bf65910e02aa30bbe72e2f9362e424675ff03f1",
+      "validation": "docs/launcher-workshop-resources.md",
+      "private_non_release": true,
+      "cross_year_month_selection_tested": true,
+      "newer_only_rejection_preserved": true
+    },
+    "modern_managed_hooks": {
+      "artifact": "dist/TMLPocket-0.1.27-48-modern-managed-hooks.ipa",
+      "ipa_bytes": 51617400,
+      "artifact_sha256": "d538311f3066dac4b4a79a38f802ded709ae0b6f97bea5bc8daf265baddb8a17",
+      "validation": "docs/modern-managed-hooks.md",
+      "private_non_release": true,
+      "managed_hooks_144": 9192,
+      "managed_hooks_143": 8153,
+      "herosmod_0418_load_and_normal_exit_simulator_verified": true,
+      "legacy_baseline_preserved": true,
+      "physical_device_mod_tested": false,
+      "shared_logger_binding_verified": true,
+      "interrupted_migration_recovery_verified": true
+    },
+    "managed_il_hooks": {
+      "artifact": "dist/TMLPocket-0.1.27-48-managed-il-hooks.ipa",
+      "ipa_bytes": 52011601,
+      "artifact_sha256": "c777a8b4fda3b356c738cf1e5864b171ad83871d135868346cf68cbed52d87c0",
+      "validation": "docs/managed-il-hooks.md",
+      "private_non_release": true,
+      "legacy_and_modern_interpreter_il_execution_verified": true,
+      "actual_game_2026_3_3_0_ilhook_and_monomodhooks_verified": true,
+      "herosmod_on_hook_coexistence_verified": true,
+      "legacy_unsupported_target_fallback_preserved": true,
+      "base_binaries_and_saves_preserved": true,
+      "physical_device_mod_tested": false
+    },
+    "expanded_managed_il_hooks": {
+      "artifact": "dist/TMLPocket-0.1.27-48-expanded-il-hooks.ipa",
+      "ipa_bytes": 52020175,
+      "artifact_sha256": "0cb6b8ecab502b8f5082ac91714bbfcdc10200b8efc565f059220e64b3325d66",
+      "validation": "docs/expanded-managed-il-targets.md",
+      "private_non_release": true,
+      "constructor_and_generic_native_interpreter_verified": true,
+      "isolated_mod_contexts_legacy_and_modern_verified": true,
+      "installed_2026_3_3_0_end_to_end_verified": true,
+      "on_hooks_and_legacy_fallback_preserved": true,
+      "saves_mods_required_bridge_preserved": true,
+      "physical_device_mod_tested": false
+    },
+    "ios18_dashboard_launch_fix": {
+      "artifact": "dist/TMLPocket-0.1.27-48-ios18-launch-fix-unsigned.ipa",
+      "ipa_bytes": 51786104,
+      "artifact_sha256": "190c2a871900a361402b2e0fca94ab966e717367140cdd4c9e9cb51e3c384b7d",
+      "unsigned": true,
+      "device_dashboard_verified": "iPhone 13 / iOS 18.3.1",
+      "user_confirmed_responsive": true,
+      "private_non_release": true
+    },
+    "system_language_steam": {
+      "artifact": "dist/TMLPocket-0.1.27-48-system-language-steam.ipa",
+      "ipa_bytes": 70138753,
+      "artifact_sha256": "7515e3d7a602881418ee94018e9c6e0ac43f3f298c36a0e9d3035f76645dac31",
+      "private_non_release": true,
+      "legacy_baseline_preserved": true,
+      "physical_device_install_verified": true
+    },
+    "fna_release_filters": {
+      "artifact": "dist/TMLPocket-0.1.27-48-fna-release-filters.ipa",
+      "ipa_bytes": 70322397,
+      "artifact_sha256": "254a41747a38cf0819ad599e7cdb21632a4a51407dafb9d5e33251e76b0f2d7d",
+      "private_non_release": true,
+      "legacy_baseline_preserved": true,
+      "physical_device_install_verified": true
+    },
+    "game_mode": {
+      "artifact": "dist/TMLPocket-0.1.27-48-game-mode.ipa",
+      "ipa_bytes": 70322429,
+      "artifact_sha256": "6643d47998a7e540230d76900de45d863e0e3e26de71832587c10849799ed3ef",
+      "private_non_release": true,
+      "legacy_baseline_preserved": true
+    },
+    "engine_tags": {
+      "artifact": "dist/TMLPocket-0.1.27-48-engine-tags.ipa",
+      "ipa_bytes": 70324248,
+      "artifact_sha256": "63fa0726b81cad51f5fd4fb5517487fa73df48d9c43423dbefcdb0ca6181a295",
+      "private_non_release": true,
+      "legacy_baseline_preserved": true,
+      "physical_device_install_verified": true
+    },
+    "legacy_shortcut": {
+      "artifact": "dist/TMLPocket-0.1.27-48-legacy-shortcut.ipa",
+      "ipa_bytes": 70324865,
+      "artifact_sha256": "ab3eb71fcceb60c175f14dceadab8d322db36a060dd51c1cef3c0efd8fc0edd7",
+      "private_non_release": true,
+      "legacy_baseline_preserved": true,
+      "physical_device_install_verified": true
+    },
+    "discord_presence": {
+      "artifact": "dist/TMLPocket-0.1.27-48-discord-presence.ipa",
+      "ipa_bytes": 73701846,
+      "artifact_sha256": "85d36aad360d163150a013ee46a924ecfea6a6dfdbc0a36b631de1ff49e79237",
+      "private_non_release": true,
+      "legacy_baseline_preserved": true,
+      "physical_device_install_verified": true
+    },
+    "discord_enabled_mods": {
+      "artifact": "dist/TMLPocket-0.1.27-48-discord-enabled-mods.ipa",
+      "ipa_bytes": 73702162,
+      "artifact_sha256": "4d93eb8931acb0f0301dbd6ec956d88f073b0b02c33c5228f11fad2a17ccf8c8",
+      "private_non_release": true,
+      "legacy_baseline_preserved": true,
+      "physical_device_install_verified": true
+    },
+    "discord_reconnect": {
+      "artifact": "dist/TMLPocket-0.1.27-48-discord-reconnect.ipa",
+      "ipa_bytes": 73704171,
+      "artifact_sha256": "39ebbd5525fdbb51af2f98226a2fcbaa48e2bba85119050cfb247e3382c7871d",
+      "private_non_release": true,
+      "legacy_baseline_preserved": true,
+      "physical_device_install_verified": true
+    }
+  }
+}
