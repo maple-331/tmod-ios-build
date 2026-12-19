@@ -36,8 +36,18 @@ jobs:
 
       - name: Install native build tools
         run: |
+          cat > global.json <<'EOF'
+          {
+            "sdk": {
+              "version": "10.0.100",
+              "rollForward": "disable",
+              "allowPrerelease": false
+            }
+          }
+          EOF
           brew install cmake ninja pkg-config icu4c
-          dotnet workload install ios --version 10.0.100
+          test "$(dotnet --version)" = '10.0.100'
+          dotnet workload install ios --version 10.0.100 --skip-manifest-update
           dotnet --version
           xcodebuild -version
 
