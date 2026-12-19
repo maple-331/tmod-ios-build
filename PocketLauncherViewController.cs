@@ -366,7 +366,7 @@ internal sealed partial class PocketLauncherViewController : UIViewController
     private void PickFolder()
     {
         if (picker is not null || PresentedViewController is not null) return;
-        picker = new UIDocumentPickerViewController([UTTypes.Folder], asCopy: false);
+        picker = new UIDocumentPickerViewController([UTTypes.Folder, UTTypes.Zip], asCopy: false);
         picker.WasCancelled += (_, _) => picker = null;
         picker.DidPickDocumentAtUrls += async (_, selection) =>
         {

@@ -1,5 +1,6 @@
 using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
+using System.IO.Compression;
 using System.Text.Json;
 using Foundation;
 
@@ -53,6 +54,11 @@ internal static class GameLibrary
 
     public static void Import(NSUrl url)
     {
+        if (string.Equals(url.PathExtension, "zip", StringComparison.OrdinalIgnoreCase))
+        {
+            ImportArchive(url);
+            return;
+        }
         bool scoped = url.StartAccessingSecurityScopedResource();
 
         var staging = Path.Combine(Path.GetDirectoryName(Root)!, $".import-{Guid.NewGuid():N}");
@@ -85,6 +91,66 @@ internal static class GameLibrary
         }
     }
 
+    private static void ImportArchive(NSUrl url)
+    {
+        bool scoped = url.StartAccessingSecurityScopedResource();
+        var archive = Path.Combine(Path.GetTempPath(), $"tmod-import-{Guid.NewGuid():N}.zip");
+        var extract = Path.Combine(Path.GetTempPath(), $"tmod-extract-{Guid.NewGuid():N}");
+        try
+        {
+            Directory.CreateDirectory(extract);
+            using var coordinator = new NSFileCoordinator();
+            Exception? copyError = null;
+            coordinator.CoordinateRead(url, NSFileCoordinatorReadingOptions.WithoutChanges, out var error, source =>
+            {
+                try { File.Copy(source.Path!, archive, overwrite: true); }
+                catch (Exception failure) { copyError = failure; }
+            });
+            if (copyError is not null) throw new IOException(copyError.Message, copyError);
+            if (error is not null) throw new IOException(error.LocalizedDescription);
+
+            ZipFile.ExtractToDirectory(archive, extract);
+            var candidates = Directory.EnumerateDirectories(extract, "*", SearchOption.AllDirectories)
+                .Prepend(extract)
+                .Where(folder => ReadEntries(folder).Any())
+                .OrderBy(folder => folder.Count(ch => ch == Path.DirectorySeparatorChar))
+                .ToArray();
+            if (candidates.Length == 0) throw new IOException("ZIP 中没有找到包含游戏可执行文件的文件夹。");
+            ImportFolderPath(candidates[0]);
+        }
+        finally
+        {
+            if (scoped) url.StopAccessingSecurityScopedResource();
+            try { File.Delete(archive); } catch { }
+            try { if (Directory.Exists(extract)) Directory.Delete(extract, recursive: true); } catch { }
+        }
+    }
+
+    private static void ImportFolderPath(string sourcePath, string? destinationName = null)
+    {
+        var name = destinationName ?? Path.GetFileName(Path.TrimEndingDirectorySeparator(sourcePath));
+        if (name is "" or "." or "..") throw new IOException("Choose a game folder.");
+        var destination = Path.Combine(Root, name);
+        if (Directory.Exists(destination) || File.Exists(destination))
+            throw new IOException($"A folder named “{name}” already exists in Games.");
+        var staging = Path.Combine(Path.GetDirectoryName(Root)!, $".import-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(Root);
+        try
+        {
+            DirectoryCopy(sourcePath, staging);
+            if (!ReadEntries(staging).Any()) throw new IOException("Choose the folder containing the game's managed .dll or .exe.");
+            Directory.Move(staging, destination);
+        }
+        finally { if (Directory.Exists(staging)) Directory.Delete(staging, recursive: true); }
+    }
+
+    private static void DirectoryCopy(string source, string destination)
+    {
+        Directory.CreateDirectory(destination);
+        foreach (var file in Directory.EnumerateFiles(source)) File.Copy(file, Path.Combine(destination, Path.GetFileName(file)));
+        foreach (var folder in Directory.EnumerateDirectories(source)) DirectoryCopy(folder, Path.Combine(destination, Path.GetFileName(folder)));
+    }
+
     private static void CopyGameFolder(NSUrl source, string staging)
     {
         var sourcePath = source.Path ?? throw new IOException("Files returned no folder path.");
@@ -92,16 +158,11 @@ internal static class GameLibrary
         if (name is "" or "." or "..")
             throw new IOException("Choose a game folder.");
 
-        var destination = Path.Combine(Root, name);
-        if (Directory.Exists(destination) || File.Exists(destination))
-            throw new IOException($"A folder named “{name}” already exists in Games.");
-
         if (!NSFileManager.DefaultManager.Copy(source, NSUrl.FromFilename(staging), out var copyError))
             throw new IOException(copyError!.LocalizedDescription);
         if (!ReadEntries(staging).Any())
             throw new IOException("Choose the folder containing the game's managed .dll or .exe.");
-
-        Directory.Move(staging, destination);
+        ImportFolderPath(staging, name);
     }
 
     public static void ImportMod(NSUrl url, string assembly)
